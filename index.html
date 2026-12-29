@@ -421,6 +421,57 @@
         .replace(/\b\w/g, c => c.toUpperCase());
     }
 
+    /**
+     * Urutan prioritas Kategori & Sub Kategori:
+     * 1. Bapak-bapak
+     * 2. Ibu-ibu
+     * 3. Muda-mudi (Pra Remaja, Remaja, Usman)
+     * 4. Caberawit (PAUD, SD Kelas 1..6)
+     */
+    function getKategoriOrder(kategori) {
+      const order = {
+        'Bapak-bapak': 1,
+        'Ibu-ibu': 2,
+        'Muda-mudi': 3,
+        'Caberawit': 4
+      };
+      return order[String(kategori || '').trim()] || 99;
+    }
+
+    function getSubKategoriOrder(sub) {
+      const s = String(sub || '').trim().toLowerCase();
+      const order = {
+        'umum': 0,
+        'pra remaja': 1,
+        'remaja': 2,
+        'usman': 3,
+        'paud': 1,
+        'sd kelas 1': 2,
+        'sd kelas 2': 3,
+        'sd kelas 3': 4,
+        'sd kelas 4': 5,
+        'sd kelas 5': 6,
+        'sd kelas 6': 7
+      };
+      return order[s] !== undefined ? order[s] : 99;
+    }
+
+    function sortPesertaList(list) {
+      return [...list].sort((a, b) => {
+        const katA = getKategoriOrder(a.kategori);
+        const katB = getKategoriOrder(b.kategori);
+        if (katA !== katB) return katA - katB;
+
+        const subA = getSubKategoriOrder(a.sub_kategori);
+        const subB = getSubKategoriOrder(b.sub_kategori);
+        if (subA !== subB) return subA - subB;
+
+        const namaA = String(a.nama || '').toLowerCase();
+        const namaB = String(b.nama || '').toLowerCase();
+        return namaA.localeCompare(namaB);
+      });
+    }
+
     function callApi(action, data = {}) {
       return new Promise((resolve, reject) => {
         if (isGAS) {
@@ -555,11 +606,11 @@
 
     async function loadPesertaData() {
       const res = await callApi('getPeserta');
-      if (res.success) allPeserta = res.data;
+      if (res.success) allPeserta = sortPesertaList(res.data);
     }
 
     function filterPesertaByPengajian(jenis, sub) {
-      return allPeserta.filter(p => {
+      const filtered = allPeserta.filter(p => {
         if (jenis === 'Pengajian Kelompok') return ['Bapak-bapak', 'Ibu-ibu', 'Muda-mudi'].includes(p.kategori);
         if (jenis === 'Pengajian Ibu-ibu Kelompok') return p.kategori === 'Ibu-ibu';
         if (jenis === 'Pengajian Muda-mudi') {
@@ -572,6 +623,7 @@
         }
         return true;
       });
+      return sortPesertaList(filtered);
     }
 
     async function loadPresensiForm() {
@@ -701,8 +753,9 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
     }
 
     function renderPesertaTable() {
+      const sorted = sortPesertaList(allPeserta);
       const tbody = document.getElementById('pesertaTableBody');
-      tbody.innerHTML = allPeserta.map(p => `
+      tbody.innerHTML = sorted.map(p => `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-medium">${p.nama}</td>
           <td class="p-3">${p.panggilan || '-'}</td>
