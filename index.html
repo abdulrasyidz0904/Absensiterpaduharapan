@@ -52,6 +52,11 @@
       <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
         <p class="font-semibold mb-1">Akun Default (bisa diubah Admin):</p>
         <div class="grid grid-cols-2 gap-1 text-[11px]">
+          <span>• admin / admin123</span>
+          <span>• koor_umum / 123456</span>
+          <span>• koor_ibu / 123456</span>
+          <span>• koor_muda / 123456</span>
+          <span>• guru_cabe / 123456</span>
         </div>
       </div>
     </div>
@@ -80,11 +85,11 @@
     <!-- CONTENT -->
     <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
 
-      <!-- TAB 1: PRESENSI -->
+      <!-- TAB 1: PRESENSI (TANPA FIELD WAKTU/SESI) -->
       <section id="tabPresensi" class="hidden fade-in space-y-4">
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
           <h2 class="font-bold text-lg text-slate-800 mb-3"><i class="fa-solid fa-clipboard-check text-teal-600 mr-2"></i>Input Kehadiran (Live Sync)</h2>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal</label>
               <input id="pTanggal" type="date" onchange="loadPresensiForm()" class="w-full border rounded-lg px-3 py-2" />
@@ -98,10 +103,6 @@
               <select id="pSub" onchange="loadPresensiForm()" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Sesi / Waktu</label>
-              <input id="pSesi" type="text" value="Pukul 08.00 - 09.30 wita" class="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Tempat</label>
               <input id="pTempat" type="text" value="Mesjid" class="w-full border rounded-lg px-3 py-2" />
             </div>
@@ -109,7 +110,7 @@
               <label class="block text-xs font-semibold text-slate-500 mb-1">Guru / Pemateri</label>
               <input id="pGuru" type="text" placeholder="Contoh: Mz Aman" class="w-full border rounded-lg px-3 py-2" />
             </div>
-            <div class="md:col-span-2">
+            <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Materi</label>
               <input id="pMateri" type="text" placeholder="Contoh: Maqna Al-qur'an" class="w-full border rounded-lg px-3 py-2" />
             </div>
@@ -219,7 +220,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: MATRIKS & GRAFIK (BARU) -->
+      <!-- TAB 4: MATRIKS & GRAFIK -->
       <section id="tabMatriks" class="hidden fade-in space-y-4">
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
           <h2 class="font-bold text-lg text-slate-800 mb-3"><i class="fa-solid fa-table-cells text-teal-600 mr-2"></i>Matriks Kehadiran & Grafik Bulanan</h2>
@@ -243,7 +244,6 @@
             </button>
           </div>
 
-          <!-- GRAFIK -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
               <h3 class="text-xs font-bold uppercase text-slate-600 mb-2">Proporsi Kehadiran Bulan Ini</h3>
@@ -259,7 +259,6 @@
             </div>
           </div>
 
-          <!-- TABEL MATRIKS -->
           <div class="overflow-x-auto border border-slate-200 rounded-lg">
             <table class="w-full text-xs">
               <thead id="matriksHead" class="bg-teal-700 text-white"></thead>
@@ -302,7 +301,7 @@
     </main>
   </div>
 
-  <!-- MODAL EDIT REKAMAN PRESENSI (BARU) -->
+  <!-- MODAL EDIT REKAMAN PRESENSI -->
   <div id="editPresensiModal" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
       <h3 class="font-bold text-lg mb-3">Edit Rekaman Kehadiran</h3>
@@ -333,14 +332,14 @@
     </div>
   </div>
 
-  <!-- MODAL PESERTA -->
+  <!-- MODAL PESERTA (AUTO PROPER CASE) -->
   <div id="pesertaModal" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
       <h3 class="font-bold text-lg mb-4">Form Peserta</h3>
       <form onsubmit="submitPeserta(event)" class="space-y-3 text-sm">
         <input id="mPid" type="hidden" />
-        <input id="mPnama" required placeholder="Nama Lengkap" class="w-full border rounded-lg px-3 py-2" />
-        <input id="mPpanggilan" placeholder="Nama Panggilan (Contoh: Mz Latif)" class="w-full border rounded-lg px-3 py-2" />
+        <input id="mPnama" required placeholder="Nama Lengkap" onblur="this.value = toProperCase(this.value)" class="w-full border rounded-lg px-3 py-2" />
+        <input id="mPpanggilan" placeholder="Nama Panggilan (Contoh: Mz Latif)" onblur="this.value = toProperCase(this.value)" class="w-full border rounded-lg px-3 py-2" />
         <select id="mPkategori" class="w-full border rounded-lg px-3 py-2 bg-white">
           <option value="Bapak-bapak">Bapak-bapak</option>
           <option value="Ibu-ibu">Ibu-ibu</option>
@@ -413,6 +412,15 @@
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
 
+    function toProperCase(str) {
+      if (!str) return '';
+      return String(str)
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase());
+    }
+
     function callApi(action, data = {}) {
       return new Promise((resolve, reject) => {
         if (isGAS) {
@@ -441,7 +449,6 @@
       document.getElementById('loader').classList.add('hidden');
     }
 
-    // LOGIN
     async function handleLogin(e) {
       e.preventDefault();
       showLoader('Memverifikasi akun...');
@@ -476,7 +483,6 @@
       const now = new Date();
       document.getElementById('pTanggal').value = now.toISOString().slice(0, 10);
 
-      // Isi filter bulan & tahun untuk Matriks
       document.getElementById('mBulan').value = String(now.getMonth() + 1);
       const tSelect = document.getElementById('mTahun');
       const curY = now.getFullYear();
@@ -547,7 +553,6 @@
       loadPresensiForm();
     }
 
-    // PESERTA
     async function loadPesertaData() {
       const res = await callApi('getPeserta');
       if (res.success) allPeserta = res.data;
@@ -620,7 +625,7 @@
               tanggal: document.getElementById('pTanggal').value,
               jenis_pengajian: document.getElementById('pJenis').value,
               sub_pengajian: document.getElementById('pSub').value,
-              sesi_waktu: document.getElementById('pSesi').value,
+              sesi_waktu: '',
               tempat: document.getElementById('pTempat').value,
               guru: document.getElementById('pGuru').value,
               materi: document.getElementById('pMateri').value
@@ -635,7 +640,6 @@
       }
     }
 
-    // KIRIM WHATSAPP
     function kirimWA() {
       const tglVal = document.getElementById('pTanggal').value;
       const d = new Date(tglVal + 'T00:00:00');
@@ -651,7 +655,6 @@
       const pesan = `*PRESENSI ${judul}${sub && sub !== 'Semua' ? ' (' + sub + ')' : ''} ${d.getFullYear()}*
 
 🗓️ ${tglStr}
-📚*SESI 1*    :  ${document.getElementById('pSesi').value}
 📍*TEMPAT* : ${document.getElementById('pTempat').value}
 👳🏻‍♀️*GURU*      : ${document.getElementById('pGuru').value || '-'}
 🔖 *MATERI* : ${document.getElementById('pMateri').value || '-'}
@@ -662,6 +665,7 @@
 ℹ️ : Izin
 🅰️ : Tanpa keterangan
 
+⭐*DAFTAR NAMA*
 ${daftar}
 
 
@@ -671,7 +675,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
       window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, '_blank');
     }
 
-    // CETAK PDF KE GOOGLE DRIVE
     async function cetakPDF() {
       showLoader('Membuat PDF & menyimpan ke Google Drive...');
       try {
@@ -679,7 +682,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
           report: {
             judul: document.getElementById('pJenis').value,
             tanggal: document.getElementById('pTanggal').value,
-            sesi_waktu: document.getElementById('pSesi').value,
             tempat: document.getElementById('pTempat').value,
             guru: document.getElementById('pGuru').value,
             materi: document.getElementById('pMateri').value,
@@ -698,7 +700,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
       }
     }
 
-    // TAB PESERTA CRUD
     function renderPesertaTable() {
       const tbody = document.getElementById('pesertaTableBody');
       tbody.innerHTML = allPeserta.map(p => `
@@ -738,11 +739,15 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
     async function submitPeserta(e) {
       e.preventDefault();
       showLoader('Menyimpan peserta...');
+      const namaProper = toProperCase(document.getElementById('mPnama').value);
+      const panggilanVal = document.getElementById('mPpanggilan').value;
+      const panggilanProper = panggilanVal ? toProperCase(panggilanVal) : namaProper;
+
       await callApi('savePeserta', {
         peserta: {
           id: document.getElementById('mPid').value,
-          nama: document.getElementById('mPnama').value,
-          panggilan: document.getElementById('mPpanggilan').value,
+          nama: namaProper,
+          panggilan: panggilanProper,
           kategori: document.getElementById('mPkategori').value,
           sub_kategori: document.getElementById('mPsub').value,
           jenis_kelamin: document.getElementById('mPjk').value,
@@ -764,7 +769,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
       hideLoader();
     }
 
-    // TAB REKAP + EDIT & HAPUS REKAMAN
     async function loadRekap() {
       showLoader('Memuat rekap...');
       const res = await callApi('getRekap', {
@@ -831,7 +835,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
       loadRekap();
     }
 
-    // TAB MATRIKS & GRAFIK (BARU)
     async function loadMatriks() {
       showLoader('Menyusun matriks & grafik...');
       const res = await callApi('getMatriks', {
@@ -850,7 +853,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
       const { tanggalList, rows, summary } = res;
       const emojiMap = { Hadir: '✅', Sakit: '😷', Izin: 'ℹ️', Alfa: '🅰️' };
 
-      // Render Header Matriks
       const headHtml = `
         <tr>
           <th class="p-2 text-left sticky left-0 bg-teal-700">Nama Peserta</th>
@@ -863,7 +865,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
         </tr>`;
       document.getElementById('matriksHead').innerHTML = headHtml;
 
-      // Render Body Matriks
       if (rows.length === 0) {
         document.getElementById('matriksBody').innerHTML = `<tr><td colspan="${tanggalList.length + 6}" class="p-6 text-center text-slate-400">Belum ada data presensi pada bulan/tahun ini.</td></tr>`;
       } else {
@@ -879,7 +880,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
           </tr>`).join('');
       }
 
-      // Render Grafik Pie
       if (pieChartInstance) pieChartInstance.destroy();
       pieChartInstance = new Chart(document.getElementById('chartPie'), {
         type: 'doughnut',
@@ -893,7 +893,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
         options: { responsive: true, maintainAspectRatio: false }
       });
 
-      // Render Grafik Bar
       const top15 = rows.slice(0, 15);
       if (barChartInstance) barChartInstance.destroy();
       barChartInstance = new Chart(document.getElementById('chartBar'), {
@@ -914,7 +913,6 @@ _Alhamdulillah jazakumullohu Khoiroo_ 🙏☺️`;
       });
     }
 
-    // TAB USERS (ADMIN)
     async function loadUsers() {
       const res = await callApi('getUsers');
       if (!res.success) return;
